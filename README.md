@@ -2,17 +2,16 @@
 
 [Русская версия](README_ru.md)
 
-Jarvis is a personal voice assistant that lives on your own Windows computer and talks to you in Russian
-(the interface and voice are Russian-first; adding other languages is welcome).
+Jarvis is a personal voice assistant that lives on your own Windows computer and talks to you in English or Russian.
 You say *"Jarvis, …"* — it answers out loud, runs commands on the PC, works in a browser, remembers your
 preferences, and hands long multi-step jobs to an AI agent that works on the computer while you do something else.
 A companion Android app lets you talk to the same assistant from your phone or car (Android Auto).
 
-![Desktop window](docs/screenshots/desktop-window.png)
+![Desktop window](docs/screenshots/desktop-window-en.png)
 
 ## What it can do
 
-- **Voice and chat** — wake word «Джарвис», speech recognition in the browser window, free Microsoft voice
+- **Voice and chat** — wake word "Jarvis" («Джарвис»), speech recognition in the browser window, free Microsoft voice
   (edge-tts) or Silero/ElevenLabs/Yandex voices.
 - **Fast local commands** — time, volume, brightness, timers, music, windows, screenshots — answered instantly,
   without an AI call.
@@ -49,11 +48,19 @@ Phone app ──HTTPS──▶ relay on your server ◀──WebSocket── Jar
 
 1. Install [Python 3.12+](https://www.python.org/downloads/) (tick "Add to PATH").
 2. Download this repository and open the `desktop` folder.
-3. Run `start.bat`. On first start it creates a virtual environment, installs dependencies and creates
+3. Run `start_en.bat` for English or `start.bat` for Russian. On first start it creates a virtual environment, installs dependencies and creates
    `config.json` and `keys.env` from the examples.
 4. Put at least one AI key into `keys.env` (for example `DEEPSEEK_API_KEY`) **or** log in to the Claude / ChatGPT
    CLI on this computer. Without any key Jarvis still runs fast local commands.
-5. The window opens at <http://127.0.0.1:8765>. Press the orb and say «Джарвис, который час?».
+5. The window opens at <http://127.0.0.1:8765>. Press the orb and say "Jarvis, what time is it?".
+
+Already running in Russian? Set `"language": "en-US"` in `desktop/config.json` (see `config.example.en.json` for the
+English voice, wake words and personality) and restart.
+
+**What English covers:** the window, voice, answers, confirmations and common instant commands (time, volume, timers,
+reminders, music, weather, opening apps and sites). Skills reply in Russian inside and the AI retells them in English;
+setup `.bat` files, the phone app and Jarvis Study are still in Russian. Translations are welcome: the window's live in
+`desktop/static/i18n_en.js`, the commands in `desktop/fast_commands_en.py`.
 
 Phone app: install the APK from [Releases](../../releases), deploy the relay with `relay/install.sh your.domain`
 on any small Linux server, and pair the phone from the window ("Phone" button).

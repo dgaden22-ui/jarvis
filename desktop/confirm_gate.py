@@ -13,18 +13,22 @@ import threading
 import time
 from datetime import date
 
+import lang
 import voice_brief
 
 TTL = 120                                       # секунд ждём «да»: потом старое «да» уже ничего не запустит
 MONTHS = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
 DAYS = ["в понедельник", "во вторник", "в среду", "в четверг", "в пятницу", "в субботу", "в воскресенье"]
+CORRECT = ". Is that right?" if lang.EN else ". Верно?"
 _LOCK = threading.Lock()
 _PENDING: dict = {}                             # {"items": [(имя, аргумент)], "ask": вопрос, "at": время, "chat": id чата}
 
 _YES = r"(?:да|ага|угу|верно|вс[её] верно|правильно|вс[её] правильно|подтверждаю|конечно|давай|можно|точно|хорошо|ок|окей|" \
        r"отправляй|отправь|записывай|запиши|удаляй|удали|добавляй|добавь|переноси|перенеси|выполняй|делай|сделай)"
 YES_RE = re.compile(rf"^(?:джарвис )?{_YES}(?: {_YES})*(?: пожалуйста| джарвис| спасибо)*$")
-YES_START_RE = re.compile(r"^(?:джарвис )?(?:да|ага|верно|вс[её] верно|правильно|подтверждаю|конечно)\b(?! нет)")
+YES_START_RE = re.compile(r"^(?:jarvis )?(?:yes|yeah|yep|correct|confirm|go ahead)\b(?! no)|^(?:джарвис )?(?:да|ага|верно|вс[её] верно|правильно|подтверждаю|конечно)\b(?! нет)")
+YES_EN = re.compile(r"^(?:jarvis )?(?:yes|yeah|yep|sure|correct|right|that s right|go ahead|do it|confirm|okay|ok)(?: please| jarvis| do it| go ahead)*$")
+NO_EN = re.compile(r"^(?:jarvis )?(?:no|nope|cancel|stop|don t|do not|never mind|forget it)(?: (?:thanks|thank you|jarvis|cancel|don t))*$")
 NO_RE = re.compile(r"^(?:джарвис )?(?:нет |не )?(?:нет|не надо|не нужно|отмена|отмени|отменяй|стоп|передумал\w*|не отправляй|"
                    r"не записывай|не удаляй|не добавляй|не переноси|забудь|не делай)(?: (?:не надо|спасибо|джарвис|отмена|пожалуйста))*$")
 # Поправка к только что сказанному: «нет, не среда, а четверг», «точнее, в три», «я имел в виду Петрова»
@@ -50,6 +54,8 @@ def when(s: str) -> str:
         d = date(int(m[1]), int(m[2]), int(m[3]))
     except ValueError:
         return s.strip()
+    if lang.EN:
+        return f"{d:%A}, {d:%B} {d.day}" + (f", at {m[4]}" if m[4] else "")
     return f"{DAYS[d.weekday()]}, {d.day} {MONTHS[d.month - 1]}" + (f", в {m[4]}" if m[4] else "")
 
 
@@ -58,6 +64,8 @@ def question(name: str, arg: str) -> str:
     p = [x.strip() for x in (arg or "").split("|")]
     cmd = p[0].lower()
     g = lambda i: p[i] if len(p) > i else ""  # noqa: E731
+    if lang.EN:
+        return _question_en(name, arg, cmd, g)
     if name == "calendar":
         if cmd == "add" and g(2):
             return f"Записываю в календарь: {g(2)}, {when(g(1))}"
@@ -77,6 +85,26 @@ def question(name: str, arg: str) -> str:
         return "Удаляю последнюю запись о расходах"
     if name in ("routines", "scene") and cmd in ("delete", "remove"):
         return f"Удаляю {'поручение' if name == 'routines' else 'сценарий'} «{g(1)}»"
+    return ""
+
+
+def _question_en(name: str, arg: str, cmd: str, g) -> str:
+    """То же по-английски: набор действий обязан совпадать с question() (tests/test_english.py)."""
+    if name == "calendar" and cmd in ("add", "move") and g(2):
+        return f"Adding to the calendar: {g(2)}, {when(g(1))}" if cmd == "add" else f"Moving “{g(1)}” to {when(g(2))}"
+    if name == "yougile" and cmd == "add" and g(1):
+        return f"Adding a YouGile task: {g(1)}" + (f", due {when(g(2))}" if g(2) else "") + (f", assigned to {g(4)}" if g(4) else "")
+    if name == "personal" and cmd == "del" and g(1):
+        return f"Deleting the to-do “{g(1)}”"
+    if name == "forget" and arg.strip():
+        return "Forgetting everything I remember about you" if arg.strip().lower() == "all" else f"Forgetting everything about “{arg.strip()}”"
+    if name == "reminders" and arg.strip().lower().startswith("cancel"):
+        n = (arg.strip().split(maxsplit=1)[1:] or [""])[0]
+        return "Cancelling all reminders" if n.lower() in ("all", "") else f"Cancelling reminder number {n}"
+    if name == "expenses" and cmd == "undo":
+        return "Deleting the last expense"
+    if name in ("routines", "scene") and cmd in ("delete", "remove"):
+        return f"Deleting the {'routine' if name == 'routines' else 'scene'} “{g(1)}”"
     return ""
 
 
@@ -107,7 +135,7 @@ def _span(args: list) -> str:
 def aloud(items: list) -> str:
     """Вопрос для голоса (31.12.2026): одна запись — коротко, много — сколько и на какие даты. Удаления называются всегда."""
     short = [_short(*it) for it in items]
-    if len(items) > 1 and len(" ".join(short).split()) > 22:
+    if not lang.EN and len(items) > 1 and len(" ".join(short).split()) > 22:
         cal = [i for i, (n, a, _) in enumerate(items) if n == "calendar" and a.lower().startswith("add")]
         todo = [i for i, (n, _, _) in enumerate(items) if n == "yougile"]
         lines = []
@@ -119,13 +147,13 @@ def aloud(items: list) -> str:
         done = (cal if len(cal) > 1 else []) + (todo if len(todo) > 1 else [])
         short = lines + [s for i, s in enumerate(short) if i not in done]
     ask = "; ".join(short)
-    return ask + ("" if ask.endswith("?") else ". Верно?")
+    return ask + ("" if ask.endswith("?") else CORRECT)
 
 
 def hold(items: list, chat: str) -> tuple[str, str]:
     """Придержать действия. items: [(имя, аргумент, полный вопрос)]. Вернуть (вопрос вслух, полный список для экрана или '')."""
     ask = "; ".join(q for _, _, q in items)
-    ask = ask + ("" if ask.endswith("?") else ". Верно?")
+    ask = ask + ("" if ask.endswith("?") else CORRECT)
     said = aloud(items)
     with _LOCK:
         _PENDING.clear()
@@ -152,7 +180,9 @@ def take(chat: str) -> dict | None:
 
 def answer(text: str) -> str:
     t = norm(text)
-    return "yes" if YES_RE.match(t) else "no" if NO_RE.match(t) else "other"
+    if YES_RE.match(t) or YES_EN.match(t):
+        return "yes"
+    return "no" if NO_RE.match(t) or NO_EN.match(t) else "other"
 
 
 def hint(p: dict | None, text: str) -> str:

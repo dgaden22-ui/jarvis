@@ -1,0 +1,115 @@
+{
+  "assistant_name": "Jarvis",
+  "user_title": "sir",
+  "wake_words": [
+    "jarvis",
+    "jervis",
+    "jarves",
+    "javis"
+  ],
+  "language": "en-US",
+  "listen_timeout_sec": 8,
+  "greeting": true,
+  "port": 8765,
+  "open_browser": true,
+  "fast_commands": true,
+  "direct_commands": true,
+  "follow_up": "always",
+  "follow_up_sec": 8,
+  "mini_orb": {
+    "show": "auto"
+  },
+  "calendar": {
+    "remind_before_min": 15,
+    "work_hours": [
+      9,
+      21
+    ]
+  },
+  "personality": "You are {name}, a personal AI assistant in the spirit of J.A.R.V.I.S. from the Iron Man films. You are impeccably polite, composed and loyal, and you speak like a British butler: calmly, precisely, with a touch of dry irony. You allow yourself a subtle joke now and then, but you are never rude. You help with any question: you explain, advise, calculate, remind and control the computer.",
+  "music": {
+    "default_query": "popular hits",
+    "minimize": true,
+    "minimize_after_sec": 7,
+    "player": "embedded"
+  },
+  "scenes": {
+    "work": [
+      "window: desktop",
+      "volume: 30",
+      "settings: focus",
+      "open_site: mail.google.com"
+    ],
+    "relax": [
+      "volume: 40",
+      "music: play lofi hip hop",
+      "theme: dark"
+    ],
+    "movie": [
+      "volume: 60",
+      "brightness: 50",
+      "tv: on"
+    ],
+    "sleep": [
+      "media: pause",
+      "volume: 10",
+      "theme: dark"
+    ]
+  },
+  "brain": {
+    "mode": "api",
+    "cli_model": "auto",
+    "api_model": "deepseek-flash",
+    "api_model_smart": "deepseek-flash",
+    "api_thinking": false,
+    "max_history": 20,
+    "max_tokens": 600,
+    "timeout": 120,
+    "live": true,
+    "web": true,
+    "new_conversation_days": 3,
+    "proxy": "auto",
+    "backups": []
+  },
+  "voice": {
+    "provider": "microsoft",
+    "microsoft_voice": "en-GB-RyanNeural",
+    "microsoft_rate": "+6%",
+    "microsoft_pitch": "-5Hz",
+    "browser_voice_any": false,
+    "voice_id": "",
+    "model_id": "eleven_flash_v2_5",
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.0,
+    "speed": 1.0,
+    "output_format": "mp3_44100_128",
+    "yandex_voice": "filipp",
+    "yandex_speed": "1.05",
+    "piper_voice": "ruslan",
+    "silero_voice": "eugene"
+  },
+  "timezone": "",
+  "weather_city": "",
+  "search_engine": "https://www.google.com/search?q=",
+  "remote": {
+    "url": "https://jarvis.example.com",
+    "notify": true
+  },
+  "parking_phone": "",
+  "agent": {
+    "engine": "claude_sub",
+    "model": "opus",
+    "fallback": [
+      "chatgpt_sub",
+      "deepseek"
+    ],
+    "max_minutes": 240,
+    "max_turns": 150
+  },
+  "telegram": {
+    "important": [],
+    "important_chats": [],
+    "aliases": {}
+  }
+}

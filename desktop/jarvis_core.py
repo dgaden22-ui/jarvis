@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import lang
 import json
 import threading
 import time
@@ -184,9 +185,10 @@ class Reminders(JsonList):
                 self.events.say(f"{cap}, {text.split('] ', 1)[1]}", urgent=True)
             return
         if late > 15 * 60:   # компьютер был выключен — скажем, что пропустили
-            self.events.say(f"{cap}, пока компьютер был выключен, пропущено напоминание: {text}", urgent=True)
+            self.events.say(f"{cap}, you missed a reminder while the computer was off: {text}" if lang.EN else
+                            f"{cap}, пока компьютер был выключен, пропущено напоминание: {text}", urgent=True)
         else:
-            self.events.say(f"{cap}, напоминаю: {text}", urgent=True)
+            self.events.say(f"{cap}, a reminder: {text}" if lang.EN else f"{cap}, напоминаю: {text}", urgent=True)
 
 
     def _fire_special(self, r: dict, cap: str):

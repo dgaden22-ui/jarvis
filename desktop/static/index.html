@@ -2050,7 +2050,7 @@ function noteHeard(r) {
 }
 
 // Короткие команды без слова «Джарвис» — только если фраза целиком и есть одна из этих
-const DIRECT_RE = /^(тише|потише|громче|погромче|пауза|стоп|продолжи|следующ(ий|ая|ую) (трек|песня|песню)|предыдущ(ий|ая|ую) (трек|песня|песню))$/;
+const DIRECT_RE = /^(тише|потише|громче|погромче|пауза|стоп|продолжи|следующ(ий|ая|ую) (трек|песня|песню)|предыдущ(ий|ая|ую) (трек|песня|песню)|louder|quieter|volume (up|down)|pause|resume|(next|previous) (track|song))$/;
 function directCommand(text) {
   if (S.cfg.direct_commands === false) return null;
   const t = text.toLowerCase().replace(/ё/g, "е").replace(/[.,!?…]/g, " ")
@@ -2173,9 +2173,9 @@ function onInterim(text) {
   }, ms);
 }
 
-const MEET_STOP_RE = /(стоп|останови|закончи|заверши|прекрати)\s*(запис|протокол|встреч)|(запис|протокол)\w*\s*(стоп|законч)/i;
+const MEET_STOP_RE = /(стоп|останови|закончи|заверши|прекрати)\s*(запис|протокол|встреч)|(запис|протокол)\w*\s*(стоп|законч)|(stop|finish|end)\s+(the\s+)?(recording|meeting)/i;
 // Фраза выглядит оборванной: кончается союзом/предлогом/запятой/многоточием — ждём продолжения
-const CUT_RE = /(^|\s)(и|а|но|или|да|что|чтобы|как|если|когда|где|куда|зачем|почему|потому|который|которая|которое|на|в|во|с|со|к|ко|по|про|для|от|до|из|за|у|о|об|при|над|под|без|через|между|мой|моя|мое|моего|твой|этот|эта|еще|не|то|же|ли|бы|надо|нужно|хочу|можешь|потом|затем|значит|короче|например|ну|э|эм|мм|знаешь|наверное|типа|очень|самый|самая|какой|какая|какие|сколько|кто|чем|чего)$/i;
+const CUT_RE = /(^|\s)(и|а|но|или|да|что|чтобы|как|если|когда|где|куда|зачем|почему|потому|который|которая|которое|на|в|во|с|со|к|ко|по|про|для|от|до|из|за|у|о|об|при|над|под|без|через|между|мой|моя|мое|моего|твой|этот|эта|еще|не|то|же|ли|бы|надо|нужно|хочу|можешь|потом|затем|значит|короче|например|ну|э|эм|мм|знаешь|наверное|типа|очень|самый|самая|какой|какая|какие|сколько|кто|чем|чего|and|but|or|so|because|that|if|when|where|what|why|who|which|how|in|on|at|to|for|with|without|from|of|by|about|the|a|an|my|your|this|is|are|um|uh|like|then)$/i;
 const HALF_RE = /^(если|пока я|когда я (пыта|хочу|говорю|запис|нажима|включа|открыва|захожу|начина))/;   // придаточное без главного
 function looksCut(t) {
   t = (t || "").trim();
@@ -2252,8 +2252,8 @@ function handleFinal(text, forced) {
 }
 
 // ---------- дополнить, пока он думает: «и ещё…», «нет, не то», или просто договорить фразу (28.12.2026)
-const ADD_RE = /^(и|а|но|еще|нет|не|точнее|вернее|то есть|подожди|погоди|добавь|только|кстати|хотя|или|лучше)(\s|$)/;
-const HUSH_RE = /^(?:джарвис )?(стоп|стой|хватит|отмена|отмени|не надо|замолчи|забудь)(?: (?:стоп|хватит|не надо|джарвис|спасибо))*$/;
+const ADD_RE = /^(и|а|но|еще|нет|не|точнее|вернее|то есть|подожди|погоди|добавь|только|кстати|хотя|или|лучше|and|but|or|no|wait|also|actually|i mean|rather)(\s|$)/;
+const HUSH_RE = /^(?:джарвис |jarvis )?(стоп|стой|хватит|отмена|отмени|не надо|замолчи|забудь|stop|enough|cancel|quiet|be quiet|never mind|nevermind)(?: (?:стоп|хватит|не надо|джарвис|спасибо))*$/;
 const ADD = { text: "", timer: null };
 function thinkCheck(text, final) {
   if (S.micOff || S.sleeping || S.meeting || bargeMode() === "off") return;
@@ -2771,6 +2771,7 @@ function pickBrowserVoice(lang) {
 function speakBrowser(text, lang = "ru") {
   return new Promise((resolve) => {
     if (!window.speechSynthesis) return resolve();
+    if (window.JLANG && lang === "ru") lang = "en";
     const voice = pickBrowserVoice(lang);
     if (!voice) {
       // Подходящего мужского голоса в браузере нет — лучше промолчать, чем говорить чужим голосом
@@ -2883,7 +2884,8 @@ function nextSay() {
       t = (s[0].length < 45 && s[1] ? s[0] + s[1] : s[0]).trim();     // из каждого — только суть
       return t[0].toUpperCase() + t.slice(1);
     });
-    text = `${cap}, пока мы разговаривали, накопились новости. ` + all.join(" ") + (pendingSay.length ? "" : " Подробности в окне.");
+    text = (window.JLANG ? `${cap}, there is some news from while we were talking. ` : `${cap}, пока мы разговаривали, накопились новости. `) + all.join(" ") +
+      (pendingSay.length ? "" : window.JLANG ? " Details are in the window." : " Подробности в окне.");
   }
   LAST.full = text; LAST.at = Date.now(); LAST.cut = null;
   return text;
@@ -2914,6 +2916,8 @@ async function pollEvents() {
 
 function greeting() {
   const h = new Date().getHours(), title = S.cfg.user_title || "сэр";
+  if (window.JLANG) return `Good ${h >= 5 && h < 12 ? "morning" : h >= 12 && h < 18 ? "afternoon" : "evening"}, ${title}. ` +
+    ["All systems are running normally.", "All systems are fine. How may I help?", "A pleasure to see you again. I am at your service."][Math.floor(Math.random() * 3)];
   const part = h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
   const tail = [
     "Все системы работают в штатном режиме.",
@@ -3870,7 +3874,7 @@ function renderStatus() {
     const e = el("span", v, label); e.title = label + ": " + IND_TIP[v];
     box.append(e);
   }
-  if ($("sysRec").textContent === "не записывается") { const e = el("span", "err", "История не пишется"); e.title = "Режим «не записывать»"; box.append(e); }
+  if ($("sysRec").textContent.match(/^(не записывается|off)$/)) { const e = el("span", "err", "История не пишется"); e.title = "Режим «не записывать»"; box.append(e); }
 }
 
 // ======================================================================
@@ -4229,7 +4233,8 @@ function setPending(text) {
   const hi = h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
   const title = (S.cfg && S.cfg.user_title) || "сэр";
   $("hello").textContent = `${hi}, ${title}`;
-  const chips = h < 12 ? ["Что у меня в календаре сегодня?", "Погода на сегодня", "Включи музыку", "Напомни через час позвонить"]
+  const chips = window.JLANG ? ["What time is it?", "What's the weather tomorrow?", "Take a screenshot", "Set a timer for 25 minutes"]
+    : h < 12 ? ["Что у меня в календаре сегодня?", "Погода на сегодня", "Включи музыку", "Напомни через час позвонить"]
     : h < 18 ? ["Что у меня в календаре?", "Найди в интернете новости", "Сделай скриншот", "Поставь таймер на 25 минут"]
     : ["Какие планы на завтра?", "Включи спокойную музыку", "Иду спать"];
   $("chips").replaceChildren(...chips.map((q) => {

@@ -62,7 +62,8 @@ def overlay_cmd(body: OverlayIn):
 
 ORB_PROC: dict = {"p": None}
 RESTART_RE = re.compile(r"^\s*(?:джарвис[\s,]+)?(?:(?:перезапустись|перезагрузись|перезапусти себя|перезагрузи себя)\b"
-                        r"|(?:перезапустить|перезагрузить|перезапуск|перезагрузка)(?:ся|\s+себя)?\s*[.!]*\s*$)", re.I)
+                        r"|(?:перезапустить|перезагрузить|перезапуск|перезагрузка)(?:ся|\s+себя)?\s*[.!]*\s*$)"
+                        r"|^\s*(?:jarvis[\s,]+)?restart (?:yourself|jarvis)\s*[.!]*\s*$", re.I)
 
 
 def restart_self(reason: str = "") -> str:
@@ -103,7 +104,7 @@ def restart_self(reason: str = "") -> str:
         os._exit(0)
 
     threading.Thread(target=go, daemon=True, name="restart").start()
-    return f"Перезапускаюсь, {CONFIG.get('user_title', 'сэр')}. Вернусь через несколько секунд."
+    return lang_mode.tr(f"Перезапускаюсь, {CONFIG.get('user_title', 'сэр')}. Вернусь через несколько секунд.")
 
 
 # ---------------------------------------------------------------- перезапуск: кнопка в окне и файл-заявка (11.12.2026)

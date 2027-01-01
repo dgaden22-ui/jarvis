@@ -7,6 +7,8 @@ ELEVEN_KEY = os.getenv("ELEVENLABS_API_KEY", "").strip()
 if ELEVEN_KEY.lower().startswith("вставьте") or len(ELEVEN_KEY) < 10:
     ELEVEN_KEY = ""
 
+import lang as lang_mode                            # язык ассистента (config.json → language)
+
 VOICE = CONFIG.get("voice", {})
 # provider: auto (ElevenLabs, а если нет ключа или он не отвечает — Microsoft),
 #           elevenlabs, microsoft, browser
@@ -540,6 +542,7 @@ _jobs_lock = threading.Lock()
 
 def voice_job(text: str, lang: str = "ru") -> VoiceJob:
     """Найти уже идущую озвучку этой фразы или начать новую."""
+    lang = lang_mode.voice(text, lang)
     text = (voice_brief.for_voice(text) if lang == "ru" else text).strip()   # без номеров рейсов и броней
     # голос и его настройки — часть ключа: после смены голоса фраза озвучивается заново
     key = (lang, text, PROVIDER, json.dumps(VOICE, ensure_ascii=False, sort_keys=True, default=str))
@@ -1089,6 +1092,8 @@ COMMON_PHRASES = [
     "Предыдущий.", "Открываю.", "Блокирую.", "Скриншот сохранён.", "Отменено.", "Отправлено.",
 ]
 
+COMMON_PHRASES_EN = ["Done, {t}.", "Done.", "Certainly, {t}.", "Louder.", "Quieter.", "Next.", "Previous.", "Locking."]
+
 
 def warm_voice_cache():
     """Заранее озвучить частые короткие фразы бесплатным голосом (ElevenLabs не тратим)."""
@@ -1097,8 +1102,8 @@ def warm_voice_cache():
     if PROVIDER == "auto" and ELEVEN_KEY:
         return   # говорит ElevenLabs — его фразы кэшируются по мере использования
     title = CONFIG.get("user_title", "сэр")
-    for ph in COMMON_PHRASES:
+    for ph in COMMON_PHRASES_EN if lang_mode.EN else COMMON_PHRASES:
         text = ph.replace("{t}", title)
-        if not cache_get("microsoft", text, "ru"):
+        if not cache_get("microsoft", text, lang_mode.voice(text, "ru")):
             synthesize(text, "ru")
             time.sleep(0.2)
