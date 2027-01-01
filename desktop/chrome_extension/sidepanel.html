@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Джарвис</title>
+<!-- Боковая панель Джарвиса (1.3.0, 31.12.2026; 1.3.1 — заметная кнопка агента, подсказки): чат рядом со страницей, ход агента, «да/нет», запись действий, настройки.
+     Палитра — как в окне Джарвиса (static/index.html, :root). -->
+<style>
+ :root{--accent:#46c8ff;--accent-hi:#9fe8ff;--accent-dim:rgba(70,200,255,.35);--text:#d6f3ff;--text-hi:#e6f6ff;--muted:#93bdd1;
+  --dim:#7fa3b6;--faint:#3f6076;--ok:#3ee39a;--warn:#ffd27a;--hot:#ffb86b;--danger:#ff8f78;--danger-hi:#ff5a5a;--bg-pop:#05131f;
+  --line:rgba(70,200,255,.16);--line-2:rgba(70,200,255,.25);--fill:rgba(70,200,255,.06);--fill-2:rgba(70,200,255,.12);
+  --r-s:5px;--r-m:9px;--r-l:14px}
+ *{box-sizing:border-box}
+ html,body{margin:0;height:100%;color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,#071a2c 0%,#030b16 55%,#01040a 100%)}
+ body{display:flex;flex-direction:column;min-width:300px}
+ [hidden]{display:none!important}
+ button{font:inherit;font-size:13px;color:var(--text);background:var(--fill);border:1px solid var(--line-2);border-radius:var(--r-m);
+  padding:6px 10px;cursor:pointer}
+ button:hover{border-color:var(--accent);background:var(--fill-2)}
+ button:disabled{opacity:.45;cursor:default}
+ button.main{background:rgba(70,200,255,.18);border-color:var(--accent);color:var(--text-hi)}
+ button.stop{background:rgba(255,90,90,.15);border-color:var(--danger-hi);color:#ffd0c4}
+ /* шапка */
+ header{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+ .title{font-size:15px;letter-spacing:.35em;font-weight:300;color:var(--accent);text-shadow:0 0 14px rgba(70,200,255,.55)}
+ .dot{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
+ .on .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+ #conn{flex:1;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+ .ib{background:none;border:none;padding:2px 6px;font-size:16px;color:var(--dim)}
+ .ib:hover{color:var(--accent);background:none}
+ #err{margin:8px 12px 0;padding:8px 10px;border:1px solid rgba(255,143,120,.4);border-radius:var(--r-m);color:#ffd0c4;font-size:12.5px;white-space:pre-wrap}
+ /* агент */
+ #agent{margin:8px 12px 0;padding:8px 10px;border:1px solid rgba(255,184,107,.45);border-radius:var(--r-m);background:rgba(255,184,107,.07)}
+ #agent .h{display:flex;align-items:center;gap:8px;color:var(--hot);font-size:12.5px}
+ #agent .h span{flex:1}
+ #steps{margin-top:6px;font:12px/1.4 Consolas,monospace;color:var(--muted);max-height:110px;overflow:auto;white-space:pre-wrap}
+ /* «да / нет» */
+ #confirm{margin:8px 12px 0;padding:10px 12px;border:1px solid var(--accent);border-radius:var(--r-l);background:var(--bg-pop);
+  box-shadow:0 0 24px rgba(70,200,255,.25)}
+ #confirm .h{color:var(--accent);font-weight:600;margin-bottom:4px}
+ #confirm pre{white-space:pre-wrap;background:#020812;border-radius:var(--r-s);padding:8px;max-height:180px;overflow:auto;
+  font:12px/1.4 Consolas,monospace;color:var(--muted);margin:8px 0}
+ #confirm .b{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+ /* чат */
+ #chat{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+ .m{max-width:92%;padding:8px 10px;border-radius:var(--r-l);white-space:pre-wrap;word-wrap:break-word}
+ .m.user{align-self:flex-end;background:rgba(70,200,255,.14);border:1px solid var(--line-2);color:var(--text-hi)}
+ .m.jarvis{align-self:flex-start;background:var(--bg-pop);border:1px solid var(--line)}
+ .m.err{border-color:rgba(255,143,120,.45)}
+ .m .k{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}
+ .m.wait{color:var(--dim);font-style:italic}
+ .empty{color:var(--dim);font-size:13px;margin:auto;max-width:300px}
+ .empty b{color:var(--text-hi);font-weight:600}
+ .empty .ex{display:block;margin:3px 0 0 10px;color:var(--muted);cursor:pointer}
+ .empty .ex:hover{color:var(--accent)}
+ #pg{color:var(--dim);font-size:11.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #agentBtn{width:100%;margin-bottom:6px;padding:8px 10px;font-size:14px;text-align:left;border-color:rgba(255,184,107,.55);
+  background:rgba(255,184,107,.08);color:#ffe2c2}
+ #agentBtn:hover{background:rgba(255,184,107,.16);border-color:var(--hot)}
+ #agentBtn.sel{background:rgba(255,184,107,.24);border-color:var(--hot);color:#fff2e2;box-shadow:0 0 14px rgba(255,184,107,.3)}
+ #agentBtn small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+ body.task textarea{border-color:var(--hot)}
+ #sugg{margin-bottom:6px;padding:7px 9px;border:1px solid rgba(255,184,107,.5);border-radius:var(--r-m);background:rgba(255,184,107,.07);font-size:12.5px}
+ #sugg .row{margin-top:6px}
+ /* ввод */
+ footer{border-top:1px solid var(--line);padding:8px 12px 10px}
+ .modes{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+ .modes button{padding:3px 9px;font-size:12px;border-radius:999px;color:var(--dim)}
+ .modes button.sel{color:var(--text-hi);border-color:var(--accent);background:var(--fill-2)}
+ .inrow{display:flex;gap:6px;align-items:flex-end}
+ textarea{flex:1;min-height:40px;max-height:160px;resize:none;background:#020812;color:var(--text);border:1px solid var(--line-2);
+  border-radius:var(--r-m);padding:8px;font:inherit}
+ textarea:focus{outline:none;border-color:var(--accent)}
+ #mic.rec{background:rgba(255,90,90,.2);border-color:var(--danger-hi);color:#ffd0c4}
+ .quick{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+ .quick button{font-size:12px;padding:4px 8px}
+ /* разделы */
+ details{border-top:1px solid var(--line);padding:6px 12px}
+ summary{cursor:pointer;color:var(--muted);font-size:12.5px;padding:2px 0}
+ .s{color:var(--muted);font-size:12.5px;margin:6px 0;white-space:pre-wrap}
+ .row{display:flex;gap:6px;margin-top:6px}
+ .row>*{flex:1}
+ input[type=text],input[type=number]{width:100%;background:#020812;color:var(--text);border:1px solid var(--line-2);border-radius:var(--r-m);
+  padding:6px 8px;font:inherit;font-size:13px}
+ .sk{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13px}
+ .sk span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .sk button{padding:2px 8px;font-size:12px}
+ .log{font:12px/1.4 Consolas,monospace;color:var(--muted);max-height:160px;overflow:auto;white-space:pre-wrap}
+ .blk{font-size:12px;color:var(--dim);max-height:90px;overflow:auto;background:#020812;border-radius:var(--r-s);padding:6px 8px}
+ .foot{color:var(--faint);font-size:11.5px;padding:6px 12px 10px}
+</style></head>
+<body>
+<header id="hd"><span class="dot"></span><span class="title">ДЖАРВИС</span><span id="conn">Проверяю связь…</span>
+ <button class="ib" id="clear" title="Очистить историю в этой панели (чат Джарвиса на компьютере не трогается)">⟲</button></header>
+<div id="err" hidden></div>
+<div id="agent" hidden><div class="h"><span id="step">Агент работает…</span><button class="stop" id="stop">Стоп</button></div>
+ <div id="steps"></div></div>
+<div id="confirm" hidden><div class="h">Джарвис спрашивает</div><div id="cq"></div><pre id="cd" hidden></pre>
+ <div class="b"><button id="cno">Нет</button><button class="main" id="cyes">Да, разрешаю</button></div></div>
+
+<div id="chat"><div class="empty" id="empty">
+ <b>Как пользоваться</b><br>
+ 1. Откройте нужный сайт в этой вкладке.<br>
+ 2. Нажмите внизу оранжевую кнопку <b>«🤖 Агент: сделать на этой странице»</b> и напишите, что сделать — он сам нажмёт и заполнит.<br>
+ 3. Чтобы просто спросить о странице — пишите сразу, без кнопки.<br>
+ <br>Примеры (нажмите, чтобы вставить):
+ <span class="ex" data-m="task">🤖 «Найди на сайте раздел доставки и открой его»</span>
+ <span class="ex" data-m="task">🤖 «Заполни форму заявки моими данными, отправку не нажимай»</span>
+ <span class="ex" data-m="page">❓ «О чём эта страница, коротко?»</span>
+ <br>Ответы появятся здесь и в чате Джарвиса на компьютере. Перед отправкой, оплатой и удалением агент спросит «да».</div></div>
+
+<footer>
+ <div id="pg" title="Страница, о которой спрашиваете и на которой работает агент"></div>
+ <button id="agentBtn" title="Вкладка перейдёт агенту, и он выполнит задачу прямо на ней">🤖 Агент: сделать на этой странице
+  <small id="agentHint">Нажмите и напишите задачу: «заполни…», «найди и открой…»</small></button>
+ <div id="sugg" hidden><span id="suggT">Похоже, это задание. Отдать его агенту — он сделает это на странице?</span>
+  <div class="row"><button class="main" id="suggYes">🤖 Да, пусть агент сделает</button><button id="suggNo">Нет, просто ответь</button></div></div>
+ <div class="modes" id="modes">
+  <button data-k="page" class="sel" title="Вопрос по открытой странице">❓ О странице</button>
+  <button data-k="free" title="Обычный вопрос Джарвису, без страницы">💬 Просто спросить</button>
+  <button data-k="tabs" title="Прочитать все вкладки окна; вопрос — по желанию">🗂 По всем вкладкам</button>
+ </div>
+ <div class="inrow">
+  <textarea id="q" rows="2" placeholder="Вопрос о странице… (Enter — отправить, Shift+Enter — новая строка)"></textarea>
+  <button id="mic" title="Сказать голосом (распознаёт сам Джарвис на компьютере)">🎤</button>
+  <button class="main" id="send" title="Отправить">➤</button>
+ </div>
+ <div class="quick"><button id="bSum">Перескажи страницу</button><button id="bTabs">Сводка по вкладкам</button></div>
+</footer>
+
+<details id="recBox"><summary>Запомни, как я делаю</summary>
+ <div id="recIdle"><button id="recGo" style="width:100%" title="Делайте задачу как обычно в этой вкладке — Джарвис запишет клики, ввод и переходы. Пароли и данные карт не записываются.">● Начать запись в этой вкладке</button></div>
+ <div id="recOn" hidden><div class="s" id="recInfo"></div><button class="stop" id="recStop" style="width:100%">■ Остановить запись</button></div>
+ <div id="recDone" hidden><div class="s" id="recDoneInfo"></div>
+  <input type="text" id="recName" placeholder="Название умения, например «Заказ материалов»">
+  <div class="row"><button class="main" id="recSave">Сохранить умение</button><button id="recDrop">Выбросить</button></div></div>
+ <div id="skMsg" class="s" hidden></div>
+ <div id="skList"></div>
+</details>
+<details id="logBox"><summary>Что делал агент</summary><div class="log" id="log">Пока ничего.</div></details>
+<details id="setBox"><summary>Настройки и закрытые сайты</summary>
+ <div class="s">Порт Джарвиса (обычно 8765, как в config.json):</div>
+ <div class="row"><input type="number" id="port" min="1" max="65535"><button id="portSave">Сохранить</button></div>
+ <div class="row"><button id="re">Подключиться снова</button></div>
+ <div class="s">Закрыты для агента и чтения (меняется в data\chrome.json у Джарвиса):</div>
+ <div class="blk" id="blk"></div>
+</details>
+<div class="foot">Агент работает только во вкладках группы «Джарвис». Банки и Госуслуги закрыты; отправку, оплату, удаление,
+ кнопки без надписи и скачивание программ и архивов он делает только после вашего «да».</div>
+<script src="sidepanel.js"></script>
+</body></html>

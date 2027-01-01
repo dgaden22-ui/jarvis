@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvUHwip2vJuw6sj6ELpw6cQIB3pSY1dNjtcx5iqug4YvfBi5WGpb8XuaTsDoH60emZCsEo246cjPdfywPJt/lO3dANXPjJwnHYMLtlovhpfnyqLpsKr8oAerqKOxv8aqpSS6/lomvOn1sdCACDAv57+Jh/ftDo/vMm6/S5Yh70IyMRgi4GANm/ucFQ/c3zxBSHgyotWa9Ru6OEIPgqk0nZZYkZpzeN4KUDHQ/NoM7lxma39WRPLhoWFu1GI+xU/dbLk/Z+lGJ0evczLPVp3ISanyyazlxegk0XFHijeyC1RQJ+GlsScG81Gyvv/amjLloOD9X/ZsIQkhs1tIamfnpRwIDAQAB",
+  "name": "Джарвис",
+  "version": "1.3.1",
+  "description": "Джарвис в вашем Chrome: чат в боковой панели рядом со страницей, агент открывает сайты, читает страницы, заполняет формы, повторяет записанные действия (значок или Alt+J, правый клик). Опасные действия — только после вашего «да».",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "scripting",
+    "debugger",
+    "downloads",
+    "alarms",
+    "storage",
+    "contextMenus",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Джарвис — открыть панель (Alt+J)",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+J"
+      },
+      "description": "Открыть боковую панель Джарвиса"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

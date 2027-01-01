@@ -1,0 +1,64 @@
+name: Сборка «Джарвис · Учёба»
+
+on:
+  push:
+    branches: [main]
+    paths: ["study_app/app/**", "study_app/*.kts", "study_app/gradle.properties", ".github/workflows/study-android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Signing key from secrets (optional) / Ключ подписи из секретов (если есть)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        working-directory: .
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEY_PROPERTIES" ]; then
+            mkdir -p app/signing
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > app/signing/jarvis.jks
+            echo "$ANDROID_KEY_PROPERTIES" > app/signing/key.properties
+            echo "release signing: on"
+          else
+            echo "no signing secrets: debug signature"
+          fi
+
+      - name: Сборка
+        env:
+          BUILD_NUM: ${{ github.run_number }}
+        run: gradle -p study_app assembleRelease --stacktrace
+
+      - name: Переименовать
+        run: cp study_app/app/build/outputs/apk/release/app-release.apk JarvisStudy-0.${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JarvisStudy-apk
+          path: JarvisStudy-0.${{ github.run_number }}.apk
+
+      # отдельная метка study-*, «предварительный» выпуск — не мешает обновлениям основного приложения
+      - name: Выложить в Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: study-0.${{ github.run_number }}
+          name: Джарвис · Учёба 0.${{ github.run_number }}
+          files: JarvisStudy-0.${{ github.run_number }}.apk
+          prerelease: true
+          make_latest: "false"
+          body: "Планшет: приложение для детской камеры над тетрадью (шаг 1 — проверка камеры)."

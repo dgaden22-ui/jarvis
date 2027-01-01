@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Logitech C922 Pro Stream -->
+    <usb-device vendor-id="1133" product-id="2140" />
+    <!-- любые UVC-камеры: класс «видео» и составные устройства (IAD) -->
+    <usb-device class="14" />
+    <usb-device class="239" subclass="2" />
+</resources>

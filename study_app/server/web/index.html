@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Джарвис · Учёба</title>
+<link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+<header>
+  <div class="orb" id="orb"><i></i></div>
+  <div class="title">
+    <b>Джарвис</b>
+    <span id="status">подключаюсь…</span>
+  </div>
+  <span id="liveDot" hidden title="Папа смотрит на камеру с компьютера">📹</span>
+  <button class="chip live" id="liveBtn" hidden>🗣 Поговорить</button>
+  <button class="chip quietb" id="quietBtn" hidden title="Джарвис помолчит, пока не позовёшь">✍ Я пишу</button>
+  <button class="chip belt" id="beltBtn" hidden><i></i><span>пояс</span></button>
+  <button class="chip" id="planBtn">📋 План</button>
+  <button class="chip" id="childBtn">Кто занимается?</button>
+  <button class="icon" id="menuBtn" title="Для родителей">⋯</button>
+</header>
+
+<main id="chat"></main>
+<section id="mode" hidden><div class="mh"><b id="modeTitle"></b><button id="modeClose" class="icon">✕</button></div><div id="modeBody"></div></section>
+
+<section id="actions">
+  <div class="row big">
+    <button data-act="look"><span>📷</span>Посмотри</button>
+    <button data-act="check"><span>✅</span>Проверь</button>
+    <button data-act="hint"><span>💡</span>Подсказка</button>
+    <button data-act="explain"><span>❓</span>Объясни</button>
+    <button data-act="new"><span>➡️</span>Новое задание</button>
+  </div>
+  <div class="row modes">
+    <button data-mode="drill">🧮 Тренажёр</button>
+    <button data-mode="dict">📝 Диктант</button>
+    <button data-mode="read">📖 Чтение</button>
+    <button data-mode="test">🧪 Проверочная</button>
+    <button data-mode="eng">🇬🇧 English</button>
+    <button data-mode="narrate">📚 Параграф</button>
+    <button data-mode="review">🔁 Ошибки</button>
+    <button id="poemBtn" title="Учим стих наизусть по шагам">📜 Стих</button>
+    <button id="explainBtn" title="Объясни Джарвису тему — он будет учеником">🧑‍🏫 Объясни</button>
+    <button id="quizBtn" title="5 вопросов по тому, что прошли сегодня">🌙 Викторина</button>
+  </div>
+  <div class="row input">
+    <button id="micBtn" class="mic" title="Сказать">🎤</button>
+    <input id="text" type="text" placeholder="Напиши вопрос или нажми 🎤 и скажи" autocomplete="off">
+    <button id="sendBtn" class="send">➤</button>
+  </div>
+</section>
+
+<div class="modal" id="kidModal" hidden>
+  <div class="card">
+    <h2>Кто занимается?</h2>
+    <div id="kidList"></div>
+    <details id="kidAdd">
+      <summary>＋ Добавить ребёнка</summary>
+      <label>Имя <input id="kName" type="text" maxlength="40"></label>
+      <label>Класс <input id="kGrade" type="number" min="1" max="11"></label>
+      <label>Учебники <input id="kBooks" type="text" placeholder="например: Математика — Моро, Русский — Канакина"></label>
+      <button id="kSave" class="primary">Сохранить</button>
+    </details>
+    <button class="close" data-close>Закрыть</button>
+  </div>
+</div>
+
+<div class="modal" id="menuModal" hidden>
+  <div class="card">
+    <h2>Для родителей</h2>
+    <p id="menuInfo" class="muted"></p>
+    <button id="reportBtn" class="primary">Отчёт за сегодня</button>
+    <pre id="reportOut"></pre>
+    <button id="editKid">Изменить данные ребёнка</button>
+    <button id="voiceBtn">🎙 Голос ребёнка (слушать только его)</button>
+    <button class="close" data-close>Закрыть</button>
+  </div>
+</div>
+
+<div class="modal" id="planModal" hidden>
+  <div class="card">
+    <h2>📋 План на вечер <small id="planFor"></small></h2>
+    <div id="planList"></div>
+    <div class="ctl"><button id="planShot" class="primary">📷 Сфотографировать дневник</button></div>
+    <div class="field"><select id="planSubj"><option>Математика</option><option>Русский язык</option><option>Литературное чтение</option>
+      <option>Литература</option><option>Окружающий мир</option><option>Английский язык</option><option>Алгебра</option><option>Геометрия</option>
+      <option>Физика</option><option>Биология</option><option>География</option><option>История</option><option>Другое</option></select>
+      <input id="planTask" type="text" placeholder="что задали: с. 34 № 5"><button id="planAdd">＋</button></div>
+    <p id="planMsg" class="muted"></p>
+    <button class="close" data-close>Закрыть</button>
+  </div>
+</div>
+
+<div class="modal" id="beltModal" hidden>
+  <div class="card">
+    <h2>🥋 Мои пояса</h2>
+    <div id="beltBody"></div>
+    <button class="close" data-close>Закрыть</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="visual.js?v=8"></script>
+<script src="app.js?v=10"></script>
+<script src="modes.js?v=13"></script>
+<script src="extras.js?v=10"></script>
+<script src="live.js?v=14"></script>
+<script src="english.js?v=1"></script>
+<script src="poem.js?v=1"></script>
+<script src="voiceid.js?v=1"></script>
+</body>
+</html>
