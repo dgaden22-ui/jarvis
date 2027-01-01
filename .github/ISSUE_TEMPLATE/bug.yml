@@ -1,0 +1,23 @@
+name: Bug / Ошибка
+description: Something does not work / Что-то не работает
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove keys, names and phone numbers before posting. / Уберите ключи, имена и телефоны перед отправкой.
+  - type: dropdown
+    attributes:
+      label: Part / Часть
+      options: [Desktop, Android app, Relay, Jarvis Study]
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: What happened and how to repeat it / Что случилось и как повторить
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Last lines of desktop/data/jarvis.log / Последние строки журнала
+      render: text
+  - type: input
+    attributes:
+      label: Windows, Python or phone version / Версия Windows, Python или телефона
