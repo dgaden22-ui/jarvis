@@ -1,0 +1,8 @@
+name: Idea or new skill / Идея или новое умение
+description: What should Jarvis be able to do? / Что Джарвис должен уметь?
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you say to Jarvis, and what should happen? / Что вы скажете Джарвису и что должно произойти?
+    validations: {required: true}
