@@ -20,6 +20,8 @@ import urllib.parse
 
 import httpx
 
+import lang
+
 NAME = "weather"
 DESCRIPTION = ("погода в ЛЮБОМ городе или стране мира (сейчас, сегодня, завтра) — для погоды всегда используй это "
                "действие, а не поиск в интернете. Аргумент: место по-русски в именительном падеже (Москва, Цюрих, "
@@ -149,7 +151,7 @@ def _variants(place: str) -> list[str]:
 
 def _geocode_one(name: str):
     r = _get("https://geocoding-api.open-meteo.com/v1/search",
-             params={"name": name, "count": 1, "language": "ru", "format": "json"}, timeout=15)
+             params={"name": name, "count": 1, "language": "en" if lang.EN else "ru", "format": "json"}, timeout=15)
     res = (r.json().get("results") or [])
     return res[0] if res else None
 
@@ -175,7 +177,7 @@ def _geocode_osm(city: str):
     for v in _variants(city):
         try:
             r = _get("https://nominatim.openstreetmap.org/search",
-                     params={"q": v, "format": "json", "limit": 1, "accept-language": "ru"},
+                     params={"q": v, "format": "json", "limit": 1, "accept-language": "en" if lang.EN else "ru"},
                      headers={"User-Agent": "JarvisWeather/1.0"}, timeout=15)
             d = r.json()
             if d:
@@ -207,6 +209,34 @@ def _locate(city: str):
 
 
 # ------------------------------------------------------------------ 1. Open-Meteo (основной)
+WMO_EN = {
+    0: "clear", 1: "mostly clear", 2: "partly cloudy", 3: "overcast", 45: "fog", 48: "freezing fog",
+    51: "light drizzle", 53: "drizzle", 55: "heavy drizzle", 56: "freezing drizzle", 57: "heavy freezing drizzle",
+    61: "light rain", 63: "rain", 65: "heavy rain", 66: "freezing rain", 67: "heavy freezing rain",
+    71: "light snow", 73: "snow", 75: "heavy snow", 77: "snow grains", 80: "light showers", 81: "showers",
+    82: "heavy showers", 85: "snow showers", 86: "heavy snow showers", 95: "a thunderstorm",
+    96: "a thunderstorm with hail", 99: "a severe thunderstorm with hail",
+}
+
+
+def _say_en(d: dict, name: str, when: str) -> str:
+    """Ответ Open-Meteo по-английски. Остальные источники отвечают по-русски, их перескажет мозг."""
+    place = f" in {name}" if name else ""
+    deg = lambda x: f"{'minus ' if round(x) < 0 else ''}{abs(round(x))}"  # noqa: E731
+    if when in ("сегодня", "завтра"):
+        i, day = int(when == "завтра"), d["daily"]
+        text = (f"{'Tomorrow' if i else 'Today'}{place}: {WMO_EN.get(day['weather_code'][i], 'mixed weather')}, from "
+                f"{deg(day['temperature_2m_min'][i])} to {deg(day['temperature_2m_max'][i])} degrees")
+        rain = day.get("precipitation_probability_max", [None, None])[i]
+        if rain is not None and rain >= 30:
+            text += f", {rain} percent chance of rain or snow"
+        return text + f", wind up to {round(day['wind_speed_10m_max'][i])} metres per second."
+    cur = d["current"]
+    temp, feels = deg(cur["temperature_2m"]), deg(cur["apparent_temperature"])
+    return (f"It's {temp} degrees{place}, {WMO_EN.get(cur['weather_code'], 'mixed weather')}"
+            + (f", feels like {feels}" if feels != temp else "") + f". Wind {round(cur['wind_speed_10m'])} metres per second.")
+
+
 def _open_meteo(place, when: str) -> str:
     lat, lon, name = place
     r = _get("https://api.open-meteo.com/v1/forecast", params={
@@ -215,6 +245,8 @@ def _open_meteo(place, when: str) -> str:
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max",
     })
     d = r.json()
+    if lang.EN:
+        return _say_en(d, name, when)
     where = f"В городе {name}" if name else ""
 
     if when in ("сегодня", "завтра"):

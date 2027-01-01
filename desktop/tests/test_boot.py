@@ -19,7 +19,10 @@ ROOT = Path(__file__).resolve().parent.parent
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # свой компьютер — мимо прокси
 
 
-class CleanStart(unittest.TestCase):
+class Home:
+    """Копия папки со свежими настройками и запущенным сервером."""
+    EXAMPLE = "config.example.json"
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="jarvis-test-"))
@@ -29,7 +32,7 @@ class CleanStart(unittest.TestCase):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             cls.port = s.getsockname()[1]
-        cfg = json.loads((home / "config.example.json").read_text(encoding="utf-8"))
+        cfg = json.loads((home / cls.EXAMPLE).read_text(encoding="utf-8"))
         cfg.update(port=cls.port, open_browser=False, timezone="Europe/Moscow")
         (home / "config.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
         shutil.copy(home / "keys.env.example", home / "keys.env")
@@ -59,6 +62,8 @@ class CleanStart(unittest.TestCase):
         cls.out.close()
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
+
+class CleanStart(Home, unittest.TestCase):
     def test_window_opens(self):
         with OPENER.open(f"http://127.0.0.1:{self.port}/", timeout=10) as r:
             self.assertEqual(r.status, 200)

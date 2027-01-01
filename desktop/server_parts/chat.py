@@ -49,6 +49,11 @@ def index():
     lay = json.dumps(layout_read(), ensure_ascii=False).replace("</", "<\\/")
     # раскладка панелей: модуль JLAY берёт её из этой переменной (файл data/layout.json)
     html = html.replace("</body>", f"<script>window.__JLAY_STATE__ = {lay};</script></body>", 1)
+    if lang_mode.EN:                                # перевод окна — до остальных скриптов
+        v = int((ROOT / "static" / "i18n_en.js").stat().st_mtime)
+        html = html.replace('<html lang="ru">', '<html lang="en">', 1).replace(
+            "<head>", f'<head><script>window.JLANG = {json.dumps(lang_mode.CODE)};</script>'
+                      f'<script src="/static/i18n_en.js?v={v}"></script>', 1)
     return Response(content=html, media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-store"})
 
 
@@ -179,7 +184,7 @@ def chat_turn(cid: str = ""):
             _TURN.notify_all()
 
 
-AGENT_STOP_RE = re.compile(r"^\s*(?:джарвис[\s,]+)?агент[\s,]+(?:стоп|остановись|хватит)\b", re.I)
+AGENT_STOP_RE = re.compile(r"^\s*(?:джарвис[\s,]+)?агент[\s,]+(?:стоп|остановись|хватит)\b|^\s*(?:jarvis[\s,]+)?(?:agent[\s,]+stop|stop (?:the )?agent)\b", re.I)
 
 
 @app.post("/api/chat")
@@ -368,6 +373,7 @@ def _agent_done(job: dict):
 from brain import Cancelled                         # «Стоп» в приложении на телефоне
 agent.HOOKS.update(on_done=_agent_done, on_step=lambda s: CORE.events.push({"type": "status", "text": s}))
 import tastes                                       # вкусы и поправки пользователя для обычных команд (31.12.2026)
+import fast_commands_en
 import agent_talk                                   # агент пишет вам по ходу работы и задаёт вопросы (19.12.2026)
 agent_talk.HOOKS.update(post=lambda t, chat=None: CONV.add("assistant", t, origin=chat), mark=CONV.mark,
                         say=lambda t, chat=None: CORE.events.say(t, soon=True, chat=(chat or {}).get("id", "")))
@@ -394,6 +400,7 @@ def _agent_reply(task: str, source: str, voice: bool) -> dict:
         msg = (f"Принял, {title}. Задача в очереди ({job['position']}-я), начнётся сама: {job.get('why') or 'агент занят'}."
                if job.get("status") == "queued" else
                f"Принял, {title}. Берусь за задачу как агент. Ход работы видно в окне, о результате сообщу.")
+        msg = lang_mode.tr(msg)
     except Exception as e:  # noqa: BLE001
         msg = f"{title.capitalize()}, {e}."
     CONV.add("assistant", msg, acts=True)
@@ -448,9 +455,9 @@ def handle_text(text: str, voice: bool = True, prefix: str = "", source: str = "
         CONV.add("assistant", msg)
         return {"reply": msg, "speech": msg, "chunks": _voice_out(msg) if voice else [], "extra": [],
                 "actions": [], "private": CONV.private}
-    if not prefix and re.match(r"^\s*(?:джарвис[\s,]+)?агент[\s,]+(?:стоп|остановись|хватит)\b", text, re.I):
+    if not prefix and re.match(r"^\s*(?:джарвис[\s,]+)?агент[\s,]+(?:стоп|остановись|хватит)\b|^\s*(?:jarvis[\s,]+)?(?:agent[\s,]+stop|stop (?:the )?agent)\b", text, re.I):
         agent_talk.cancel()
-        msg = "Остановил агента." if agent.stop() else "Агент сейчас ничего не делает."
+        msg = lang_mode.tr("Остановил агента." if agent.stop() else "Агент сейчас ничего не делает.")
         CONV.add("assistant", msg)
         return {"reply": msg, "speech": msg, "chunks": _voice_out(msg) if voice else [], "extra": [],
                 "actions": [], "private": CONV.private}
@@ -461,7 +468,7 @@ def handle_text(text: str, voice: bool = True, prefix: str = "", source: str = "
     if kind in ("yes", "no"):                      # ответ на «Верно?» — сразу, без мозга
         return _confirm_reply(held, kind == "yes", text, voice)
     if not prefix and not held and agent_talk.grabs(text) and agent_talk.answer(text):
-        msg = "Передал ответ агенту."               # агент задал вопрос — эта реплика и есть ответ (19.12.2026)
+        msg = lang_mode.tr("Передал ответ агенту.")               # агент задал вопрос — эта реплика и есть ответ (19.12.2026)
         CONV.add("assistant", msg)
         return {"reply": msg, "speech": msg, "chunks": _voice_out(msg) if voice else [], "extra": [],
                 "actions": [], "private": CONV.private}
@@ -504,7 +511,7 @@ def handle_text(text: str, voice: bool = True, prefix: str = "", source: str = "
                 tastes.check_fast(text, n, a)      # команды касается правило пользователя — её выполнит мозг (31.12.2026)
             return run_action(n, a, done_fast)
         try:
-            fast = try_fast(text, fast_action, CONFIG.get("user_title", "сэр"))
+            fast = (fast_commands_en.try_fast if lang_mode.EN else try_fast)(text, fast_action, CONFIG.get("user_title", "сэр"))
         except tastes.Divert as e:
             print(f"[вкусы] команду выполнит мозг, есть правило: {e}")
             fast = None
@@ -579,14 +586,17 @@ def _confirm_reply(held: dict, yes: bool, text: str, voice: bool) -> dict:
         outs = [run_action(n, a, done) for n, a in held["items"]]
         outs = [str(o.get("say") or "") if isinstance(o, dict) else str(o or "") for o in outs]
         msg, screen = voice_brief.report(outs)
-        msg = msg or f"Готово, {title}."
+        msg = lang_mode.tr(msg or f"Готово, {title}.")
+        if lang_mode.for_brain(msg):                # умение ответило по-русски: перескажет ИИ, иначе — как есть
+            msg = BRAIN.lookup("Retell this result of a computer action in one short English sentence. Keep names, dates "
+                               "and any error.\n" + msg, web=False, timeout=20, system="Answer in English only.") or msg
         if any(n == "calendar" for n, _ in held["items"]):
             SLOW.kick("calendar")
     else:
         for n, a in held["items"]:
             if (n, a) == ("telegram", "confirm"):
                 run_action(n, "cancel")            # черновик тоже убираем: позднее «да» его не отправит
-        msg = f"Хорошо, {title}, не делаю."
+        msg = lang_mode.tr(f"Хорошо, {title}, не делаю.")
     BRAIN.note(f"На вопрос «{held['ask']}» пользователь ответил «{text}» → {msg}")
     CONV.add("assistant", msg + (f"\n\n{screen}" if screen else ""), acts=yes)
     if screen:
@@ -641,6 +651,8 @@ def _ask_brain(text: str, voice: bool, prefix: str, source: str, typed: bool, pa
     _GATE.ok = set(held["items"]) if held and confirm_gate.YES_START_RE.match(confirm_gate.norm(text)) else set()
     if _GATE.on:
         hint += confirm_gate.BRAIN_HINT
+    if lang_mode.EN:
+        hint += lang_mode.TURN_HINT
     BRAIN.set_cancel(live.halt if live is not None else None, stream=live is not None, quick=aloud)
     try:
         raw = BRAIN.ask(prefix + text + hint + (PHONE_HINT if phone else "") + att_text, on_text=on_text,
@@ -669,7 +681,7 @@ def _ask_brain(text: str, voice: bool, prefix: str, source: str, typed: bool, pa
     CONV.set_session(BRAIN.session_id, origin)
     if any(d.get("action") == "calendar" for d in done):
         SLOW.kick("calendar")
-    speech = speakable(" ".join(p for p in parts if p).strip())
+    speech = lang_mode.tr(speakable(" ".join(p for p in parts if p).strip()))
     for e in extra:
         e["text"] = speakable(e["text"])
     screen = "\n\n".join(_screen_items()).strip()
@@ -678,7 +690,7 @@ def _ask_brain(text: str, voice: bool, prefix: str, source: str, typed: bool, pa
     if screen and not prefix:
         LAST_SCREEN.update(text=screen, at=time.time(), chat=CONV.current.get("id"))
     if screen and not speech:
-        speech = f"Ответ на экране, {CONFIG.get('user_title', 'сэр')}."
+        speech = lang_mode.tr(f"Ответ на экране, {CONFIG.get('user_title', 'сэр')}.")
     shown = strip_marks(" ".join([speech] + [e["text"] for e in extra]).strip())
     acts = any(d.get("action") not in READ_ACTIONS for d in done)
     CONV.add("assistant", shown + (f"\n\n{screen}" if screen else ""), origin=origin, acts=acts,

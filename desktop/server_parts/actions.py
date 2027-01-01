@@ -385,7 +385,7 @@ def speakable(text: str) -> str:
     t = re.sub(r"\s{2,}", " ", t).strip(" :;,-—")
     if t and t[-1].isalnum() and text.rstrip()[-1:] in ".!?»":
         t += "."
-    return t if re.search(r"\w", t) else "Готово."
+    return t if re.search(r"\w", t) else lang_mode.tr("Готово.")
 
 
 def _blocked_unattended(name: str, arg: str) -> bool:
@@ -460,13 +460,15 @@ def run_actions(reply: str, unattended: bool = False):
                 followups.append((name, str(out["followup"])))
             if "say" in out:
                 extra.append({"text": str(out["say"]), "lang": out.get("lang", "ru")})
+        elif out and lang_mode.for_brain(str(out)):    # умение ответило по-русски, а разговор английский
+            followups.append((name, str(out)))
         elif out and not unattended and name in ("calendar", "yougile") and re.match(r"(?:add|move)\s*\|", arg, re.I):
             saved.append(str(out))
         elif out:
             brief = "" if unattended or name != "mail" else voice_brief.draft(str(out))
             if brief:                               # длинное письмо — на экран, вслух кому и начало
                 _screen_items().append(str(out))
-            outputs.append(brief or str(out))
+            outputs.append(lang_mode.tr(brief or str(out)))
     if saved:
         said, full = voice_brief.report(saved)
         outputs.append(said)
