@@ -58,7 +58,7 @@ class _MoreScreenState extends State<MoreScreen> {
   DateTime _checkedAt = DateTime(2000);
 
   void _onTab() {
-    if (mainTab.value != 4 || !appVisible.value) return;
+    if (mainTab.value != 3 || !appVisible.value) return;
     if (DateTime.now().difference(_checkedAt).inSeconds < 15) return; // только что проверяли
     _refresh();
   }

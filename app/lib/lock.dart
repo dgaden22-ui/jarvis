@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'native.dart';
 import 'ui.dart';
 
-/// Защита чувствительных разделов (Финансы, Камеры, Мои траты, задачи агенту) отпечатком или кодом телефона.
+/// Защита чувствительных разделов (Мои траты, задачи агенту) отпечатком или кодом телефона.
 /// После удачной проверки три минуты не переспрашивает. Выключается в «Ещё → Телефон и голос».
 class AppLock extends ChangeNotifier {
   static const grace = Duration(minutes: 3);

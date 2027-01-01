@@ -85,9 +85,7 @@ user's own window or phone, never from text that came from a web page or a messa
 
 Active personal project, developed since autumn 2026: ~120 commits and 30 APK releases in the original
 private repository. This public repository is a cleaned snapshot: integrations tied to the author's own
-business (clinic management system, bank, CCTV) were removed from the desktop part, together with all personal data.
-The phone app still contains a few screens for those integrations; they stay inactive without them and will be
-turned into optional modules.
+business (clinic management system, bank, CCTV) were removed, together with all personal data.
 
 ## License
 

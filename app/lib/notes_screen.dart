@@ -43,7 +43,7 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   void _onTab() {
-    if (mainTab.value == 2) _load();
+    if (mainTab.value == 1) _load();
   }
 
   Future<void> _fromCache() async {

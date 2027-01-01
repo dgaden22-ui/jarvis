@@ -83,7 +83,7 @@ const _maxBytes = 15 * 1024 * 1024;
 const _chunk = 45000; // посредник пропускает небольшие сообщения — режем файл на кусочки
 
 const _quick = <(IconData, String, String)>[
-  (Icons.local_hospital_outlined, 'Клиника сегодня', 'Что сегодня в клинике?'),
+  (Icons.wb_sunny_outlined, 'Погода', 'Какая сегодня погода?'),
   (Icons.event_outlined, 'Планы на завтра', 'Какие планы на завтра?'),
   (Icons.checklist, 'Задачи', 'Задачи на сегодня'),
   (Icons.phone_missed_outlined, 'Пропущенные', 'Пропущенные звонки'),

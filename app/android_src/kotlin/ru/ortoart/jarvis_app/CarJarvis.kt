@@ -46,7 +46,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Джарвис на экране Android Auto: шар (цвет — как на компьютере: ждёт / слушает / думает / говорит),
- * команда — с микрофона машины, ответ — голосом через динамики машины. Плюс кнопки «Домой», «На работу», «Клиника».
+ * команда — с микрофона машины, ответ — голосом через динамики машины. Плюс кнопки «Домой», «На работу», «Сегодня».
  */
 object CarJarvis {
     @Volatile var carContext: CarContext? = null
@@ -155,8 +155,8 @@ class OrbScreen(cc: CarContext) : Screen(cc) {
             GridItem.Builder().setTitle(title).setImage(CarJarvis.emojiIcon(emoji), GridItem.IMAGE_TYPE_LARGE)
                 .setOnClickListener { voice.start(ask) }.build())
         btn("Домой", "🏠", "домой")
-        btn("На работу", "🦷", "на работу")
-        btn("Клиника", "📋", "Что сегодня в клинике? Коротко.")
+        btn("На работу", "💼", "на работу")
+        btn("Сегодня", "📋", "Какие планы на сегодня? Коротко.")
         return GridTemplate.Builder().setTitle("Джарвис").setHeaderAction(Action.APP_ICON)
             .setSingleList(items.build()).build()
     }

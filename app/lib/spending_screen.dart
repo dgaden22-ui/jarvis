@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
-import 'clinic_screen.dart';
+import 'loader.dart';
 import 'native.dart';
 import 'ui.dart';
 

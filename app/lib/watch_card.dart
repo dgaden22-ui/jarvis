@@ -25,7 +25,7 @@ class _WatchCardState extends State<WatchCard> {
     super.initState();
     _load();
     _t = Timer.periodic(const Duration(seconds: 20), (_) {
-      if (mainTab.value == 3 && appVisible.value) _load();
+      if (mainTab.value == 2 && appVisible.value) _load();
     });
     mainTab.addListener(_onTab);
   }
@@ -38,7 +38,7 @@ class _WatchCardState extends State<WatchCard> {
   }
 
   void _onTab() {
-    if (mainTab.value == 3) _load();
+    if (mainTab.value == 2) _load();
   }
 
   Future<void> _load() async {
