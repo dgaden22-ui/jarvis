@@ -1,0 +1,30 @@
+# secrets and personal data — never commit
+keys.env
+*.env
+!*.env.example
+*.session
+*.session-journal
+*.jks
+*.keystore
+key.properties
+google-services.json
+config.json
+!study_app/**/config.json
+
+# runtime
+desktop/data/
+desktop/.venv/
+__pycache__/
+*.log
+*.bak*
+*.apk
+
+# build
+app/android/
+app/build/
+app/.dart_tool/
+app/.flutter-plugins*
+study_app/.gradle/
+study_app/build/
+study_app/app/build/
+relay/data/
