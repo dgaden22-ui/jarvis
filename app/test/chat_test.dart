@@ -681,7 +681,6 @@ void main() {
 
   testWidgets('утренняя карточка: утром видна, крестик убирает до завтра, днём её нет', (t) async {
     fake.morning = {
-      'clinic': {'booked': 14, 'first': 3, 'doctors': 4, 'free': 5.5},
       'calendar': {'today': [{'title': 'Планёрка', 'start': DateTime(2026, 12, 22, 9, 30).millisecondsSinceEpoch / 1000, 'all_day': false}]},
       'missed': {'n': 2, 'items': [{'phone': '+7 900 000-00-01', 'start': 0}, {'phone': '+7 900 000-00-02', 'start': 0}]},
       'failed': [],
@@ -690,16 +689,16 @@ void main() {
     MorningCard.now = () => DateTime(2026, 12, 22, 8);
     await open(t);
     await settle(t);
-    expect(find.text('В клинике 14 записей'), findsOneWidget);
+    expect(find.text('В календаре 1 событие'), findsOneWidget);
     expect(find.text('9:30  Планёрка'), findsOneWidget);
     expect(find.text('Без ответа 2 звонка'), findsOneWidget);
     await shot(t, '18-morning');
     await t.tap(find.byTooltip('Убрать до завтра'));
     await settle(t);
-    expect(find.text('В клинике 14 записей'), findsNothing);
+    expect(find.text('В календаре 1 событие'), findsNothing);
     await close(t);
     await open(t);
-    expect(find.text('В клинике 14 записей'), findsNothing);
+    expect(find.text('В календаре 1 событие'), findsNothing);
     await close(t);
   });
 

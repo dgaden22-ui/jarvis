@@ -6,7 +6,6 @@ import 'api.dart';
 import 'call_digest.dart';
 import 'today_screen.dart';
 import 'chat_screen.dart';
-import 'clinic_screen.dart';
 import 'lock.dart';
 import 'more_screen.dart';
 import 'native.dart';
@@ -109,7 +108,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         label: 'Обновить',
         onPressed: () {
           setState(() => _tab = 4);
-          mainTab.value = 4;
+          mainTab.value = 3;
           appUpdate.install().then((err) {
             if (err != null) messengerKey.currentState?.showSnackBar(SnackBar(content: Text(err)));
           });
@@ -183,7 +182,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         index: _tab,
         children: [
           const ChatScreen(),
-          const ClinicScreen(),
           const NotesScreen(),
           const TodayScreen(),
           MoreScreen(onUnpaired: widget.onUnpaired),
@@ -200,7 +198,6 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         },
         destinations: [
           const NavigationDestination(icon: Icon(Icons.blur_circular), label: 'Джарвис'),
-          const NavigationDestination(icon: Icon(Icons.local_hospital_outlined), label: 'Клиника'),
           const NavigationDestination(icon: Icon(Icons.checklist), label: 'Заметки'),
           const NavigationDestination(icon: Icon(Icons.wb_sunny_outlined), label: 'Сегодня'),
           NavigationDestination(

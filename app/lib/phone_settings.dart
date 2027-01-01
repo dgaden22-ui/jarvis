@@ -187,7 +187,7 @@ class _PhoneSettingsState extends State<PhoneSettingsScreen> with WidgetsBinding
                   if (!ok && context.mounted) toast(context, 'Не подтверждено — оставил как было');
                 },
                 title: const Text('Отпечаток для важных разделов'),
-                subtitle: const Text('«Финансы», «Камеры», «Мои траты» и задачи агенту открываются по отпечатку '
+                subtitle: const Text('«Мои траты» и задачи агенту открываются по отпечатку '
                     'или коду телефона. После проверки три минуты не переспрашивает.',
                     style: TextStyle(fontSize: 12)),
               ),
@@ -307,7 +307,7 @@ class _PhoneSettingsState extends State<PhoneSettingsScreen> with WidgetsBinding
           ),
           const SectionTitle('Дом и работа'),
           _addr('Дом', 'addr_home', _home),
-          _addr('Работа (клиника)', 'addr_work', _work),
+          _addr('Работа', 'addr_work', _work),
           const Text('«Джарвис, домой» / «на работу» строит маршрут в Яндекс Навигаторе (в машине — в навигаторе Android Auto). '
               'Адрес запоминается с координатами, поэтому работает и без интернета.',
               style: TextStyle(color: kMuted, fontSize: 12)),

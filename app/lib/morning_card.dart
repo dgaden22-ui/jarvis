@@ -8,7 +8,7 @@ import 'agent_threads.dart';
 import 'api.dart';
 import 'ui.dart';
 
-/// Утренняя сводка: клиника, календарь, пропущенные звонки, вопросы агента. Собирает компьютер (метод morning).
+/// Утренняя сводка: календарь, пропущенные звонки, вопросы агента. Собирает компьютер (метод morning).
 /// В пустом чате видна утром и убирается крестиком до завтра; [always] — во вкладке «Сегодня», весь день.
 class MorningCard extends StatefulWidget {
   final bool always;
@@ -48,7 +48,7 @@ class _MorningCardState extends State<MorningCard> {
 
   // приложение живёт сутками: вернулись на вкладку в другой день — собираем новую сводку
   void _seen() {
-    if (!appVisible.value || mainTab.value != (widget.always ? 3 : 0)) return;
+    if (!appVisible.value || mainTab.value != (widget.always ? 2 : 0)) return;
     if (_d?['date'] != _today || _error.isNotEmpty) _start();
   }
 
@@ -63,7 +63,7 @@ class _MorningCardState extends State<MorningCard> {
       if (d['date'] == _today) setState(() => _d = d);
     } catch (_) {}
     // вкладку «Сегодня» могут не открыть за весь день — без нужды компьютер не спрашиваем
-    if (mainTab.value == (widget.always ? 3 : 0)) await _load();
+    if (mainTab.value == (widget.always ? 2 : 0)) await _load();
   }
 
   Future<void> _load({bool fresh = false}) async {
@@ -123,23 +123,9 @@ class _MorningCardState extends State<MorningCard> {
       );
 
   List<Widget> _rows(Map<String, dynamic> d) {
-    final clinic = d['clinic'], cal = d['calendar'], missed = d['missed'], agent = d['agent'];
+    final cal = d['calendar'], missed = d['missed'], agent = d['agent'];
     final failed = [for (final x in (d['failed'] as List? ?? const [])) '$x'];
     final out = <Widget>[];
-    if (clinic is Map) {
-      final n = _int(clinic['booked']), docs = _int(clinic['doctors']);
-      final free = clinic['free'] is num ? clinic['free'] as num : 0;
-      out.add(_row(
-          Icons.local_hospital_outlined,
-          n == 0 ? 'В клинике записей нет' : 'В клинике ${count(n, 'запись', 'записи', 'записей')}',
-          n == 0
-              ? ''
-              : [
-                  if (_int(clinic['first']) > 0) 'первичных ${_int(clinic['first'])}',
-                  'ведут приём: $docs',
-                  if (free > 0) 'свободно ${'${free == free.round() ? free.round() : free}'.replaceAll('.', ',')} ч',
-                ].join(' · ')));
-    }
     if (cal is Map) {
       final ev = _maps(cal['today']);
       out.add(_row(
@@ -167,7 +153,7 @@ class _MorningCardState extends State<MorningCard> {
             color: kGood, onTap: () => openAgentThread(context, _int(t['id']))));
       }
     }
-    const names = {'clinic': 'клиника', 'calendar': 'календарь', 'missed': 'звонки'};
+    const names = {'calendar': 'календарь', 'missed': 'звонки'};
     if (failed.isNotEmpty) {
       out.add(_row(Icons.cloud_off_outlined, 'Не ответили: ${failed.map((x) => names[x] ?? x).join(', ')}',
           'Нажмите обновление справа вверху', color: kMuted));
@@ -206,7 +192,7 @@ class _MorningCardState extends State<MorningCard> {
           if (d == null && _error.isEmpty)
             const Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text('Собираю клинику, календарь и звонки…', style: TextStyle(color: kMuted, fontSize: 13))),
+                child: Text('Собираю календарь и звонки…', style: TextStyle(color: kMuted, fontSize: 13))),
           if (_error.isNotEmpty)
             Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
